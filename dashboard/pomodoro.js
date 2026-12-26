@@ -5,36 +5,51 @@ const resetButton = document.querySelector('.reset-btn');
 const SESSION_LENGTH = 25 * 60;
 let timeLeft = SESSION_LENGTH;
 let timerInterval = null;
+let endAt = null;
 
 function displayTimeLeft(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = seconds % 60;
+  if (!timerDisplay) return;
+  const safeSeconds = Math.max(0, Math.ceil(seconds));
+  const minutes = Math.floor(safeSeconds / 60);
+  const remainingSeconds = safeSeconds % 60;
   timerDisplay.textContent = `${minutes}:${String(remainingSeconds).padStart(2, '0')}`;
 }
 
 function stopTimer() {
   if (timerInterval !== null) {
-    clearInterval(timerInterval);
+    window.clearInterval(timerInterval);
     timerInterval = null;
   }
-  startButton.disabled = false;
-  startButton.textContent = 'Start';
+  endAt = null;
+  if (startButton) {
+    startButton.disabled = false;
+    startButton.textContent = 'Start';
+  }
+}
+
+function tick() {
+  if (endAt === null) return;
+
+  timeLeft = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+  displayTimeLeft(timeLeft);
+
+  if (timeLeft === 0) {
+    stopTimer();
+    window.alert('Pomodoro session finished!');
+  }
 }
 
 function startTimer() {
   if (timerInterval !== null || timeLeft <= 0) return;
 
-  startButton.disabled = true;
-  startButton.textContent = 'Running';
-  timerInterval = setInterval(() => {
-    timeLeft -= 1;
-    displayTimeLeft(timeLeft);
+  endAt = Date.now() + timeLeft * 1000;
+  if (startButton) {
+    startButton.disabled = true;
+    startButton.textContent = 'Running';
+  }
 
-    if (timeLeft <= 0) {
-      stopTimer();
-      alert('Pomodoro session finished!');
-    }
-  }, 1000);
+  tick();
+  timerInterval = window.setInterval(tick, 250);
 }
 
 function resetTimer() {
@@ -43,6 +58,6 @@ function resetTimer() {
   displayTimeLeft(timeLeft);
 }
 
-startButton.addEventListener('click', startTimer);
-resetButton.addEventListener('click', resetTimer);
+startButton?.addEventListener('click', startTimer);
+resetButton?.addEventListener('click', resetTimer);
 displayTimeLeft(timeLeft);

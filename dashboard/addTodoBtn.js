@@ -5,7 +5,31 @@ const STORAGE_KEY = 'todo-iii-tasks';
 function readTasks() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return Array.isArray(saved) ? saved : [];
+    if (!Array.isArray(saved)) return [];
+
+    return saved
+      .map((task, index) => {
+        if (typeof task === 'string') {
+          return {
+            id: `legacy-${index}-${Date.now()}`,
+            text: task.trim(),
+            completed: false,
+          };
+        }
+        if (!task || typeof task !== 'object') return null;
+
+        const text = typeof task.text === 'string' ? task.text.trim() : '';
+        if (!text) return null;
+
+        return {
+          id: typeof task.id === 'string' && task.id
+            ? task.id
+            : `restored-${index}-${Date.now()}`,
+          text,
+          completed: task.completed === true,
+        };
+      })
+      .filter(Boolean);
   } catch {
     return [];
   }
@@ -14,8 +38,22 @@ function readTasks() {
 let tasks = readTasks();
 
 function saveTasks() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-  updateCounter();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    updateCounter();
+    return true;
+  } catch (error) {
+    console.error('Tasks could not be saved to local storage:', error);
+    let status = document.getElementById('todo-storage-status');
+    if (!status) {
+      status = document.createElement('p');
+      status.id = 'todo-storage-status';
+      status.setAttribute('role', 'status');
+      todoList.before(status);
+    }
+    status.textContent = 'Your browser could not save these changes.';
+    return false;
+  }
 }
 
 function updateCounter() {
@@ -27,6 +65,7 @@ function updateCounter() {
   }
   const completed = tasks.filter((task) => task.completed).length;
   counter.textContent = `${completed} / ${tasks.length} tasks completed`;
+  document.getElementById('todo-storage-status')?.replaceChildren();
   todoList.style.maxHeight = tasks.length > 5 ? '70vh' : 'none';
   todoList.style.overflowY = tasks.length > 5 ? 'auto' : 'visible';
 }

@@ -1,27 +1,30 @@
 # To-Do-III
 
-To-Do-III is a lightweight task-management frontend with a dashboard, editable task list, theme preference, and a Pomodoro timer. Tasks and theme settings are stored in the browser using LocalStorage.
+To-Do-III is a lightweight task-management frontend with a dashboard, editable task list, theme preference, a persistent brain dump, and a Pomodoro timer. Tasks and personal settings are stored in the browser.
 
 ## Features
 
 - Add, edit, complete, and delete tasks
-- Persist tasks and the dashboard brain dump across page reloads with LocalStorage
-- Track completed tasks
+- Persist tasks across page reloads with LocalStorage
+- Restore legacy string tasks and ignore invalid saved records
+- Track total, completed, and remaining tasks
 - Expand the task list when it grows
 - Toggle and persist dark mode
-- 25-minute Pomodoro timer with start and reset controls
-- Dashboard landing page
+- Persist the dashboard brain dump
+- 25-minute Pomodoro timer using an end timestamp to reduce drift
+- Prevent duplicate timer intervals
 
 ## Tech Stack
 
 - HTML
 - CSS
-- Vanilla JavaScript
+- Vanilla JavaScript ES modules
 - Browser LocalStorage
+- Node.js built-in test runner
 
 ## Getting Started
 
-No dependencies or build tools are required.
+Requirements: Node.js 22 or later.
 
 Run a local static server from the repository root:
 
@@ -30,6 +33,16 @@ python -m http.server 8000
 ```
 
 Open `http://localhost:8000` for the landing page or `http://localhost:8000/dashboard/index.html` for the dashboard.
+
+## Tests
+
+Run the pure task utility tests:
+
+```bash
+node --test
+```
+
+The tests cover legacy task migration, invalid LocalStorage records, task creation, and completion summaries. They do not require browser storage or a running server.
 
 ## Project Structure
 
@@ -41,25 +54,22 @@ to-Do-list-website/
 │   ├── pomodoro.js
 │   ├── script.js
 │   ├── style.css
-│   └── update.js
+│   └── task-utils.mjs
+├── tests/
+│   └── task-utils.test.mjs
 ├── src/
 │   └── icons and profile image
 ├── index.html
-├── script.js
-├── login.js
+├── package.json
 └── style.css
 ```
 
 ## Data and Privacy
 
-Tasks and the selected theme are saved in LocalStorage on the current browser and device. Invalid saved task records are ignored during restore, and the dashboard reports when the browser refuses a save. Data is not synchronized to a server and will not automatically appear on another device.
+Tasks, the brain dump, and the selected theme are saved in LocalStorage on the current browser and device. Invalid saved task records are ignored during restore, and the dashboard reports when the browser refuses a save. Data is not synchronized to a server and will not automatically appear on another device.
 
-The landing page links directly to the dashboard demo. Authentication and user accounts are not implemented; this project should not be used to protect private task data. The old unused script with hard-coded demo credentials has been removed. The dashboard and its assets use relative paths so they can be served from a repository subpath.
-
-## Pomodoro Timer
-
-The timer starts at 25 minutes and uses an end timestamp rather than counting interval callbacks, so background-tab throttling does not make the countdown drift. Repeated clicks on Start do not create additional intervals. Reset stops the current session and restores the full 25 minutes.
+Authentication and user accounts are not implemented; this project should not be used to protect private task data. The old unused script with hard-coded demo credentials has been removed. The dashboard and its assets use relative paths so they can be served from a repository subpath.
 
 ## Continuous Integration
 
-GitHub Actions runs `node --check` against every JavaScript file on pull requests and pushes to `main`. This verifies syntax only; browser interactions still need manual testing.
+GitHub Actions runs JavaScript module syntax checks and the task utility test suite on pull requests and pushes to `main`. Browser persistence, timer interactions, and visual behavior still need browser testing.

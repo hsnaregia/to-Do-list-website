@@ -52,10 +52,14 @@ to-Do-list-website/
 
 ## Data and Privacy
 
-Tasks and the selected theme are saved in LocalStorage on the current browser and device. They are not synchronized to a server and will not automatically appear on another device.
+Tasks and the selected theme are saved in LocalStorage on the current browser and device. Invalid saved task records are ignored during restore, and the dashboard reports when the browser refuses a save. Data is not synchronized to a server and will not automatically appear on another device.
 
 The landing page links directly to the dashboard demo. Authentication and user accounts are not implemented; this project should not be used to protect private task data.
 
 ## Pomodoro Timer
 
-The timer starts at 25 minutes. Repeated clicks on Start do not create additional intervals. Reset stops the current session and restores the full 25 minutes.
+The timer starts at 25 minutes and uses an end timestamp rather than counting interval callbacks, so background-tab throttling does not make the countdown drift. Repeated clicks on Start do not create additional intervals. Reset stops the current session and restores the full 25 minutes.
+
+## Continuous Integration
+
+GitHub Actions runs `node --check` against every JavaScript file on pull requests and pushes to `main`. This verifies syntax only; browser interactions still need manual testing.

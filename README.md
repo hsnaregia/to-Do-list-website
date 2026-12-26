@@ -5,7 +5,7 @@ To-Do-III is a lightweight task-management frontend with a dashboard, editable t
 ## Features
 
 - Add, edit, complete, and delete tasks
-- Persist tasks across page reloads with LocalStorage
+- Persist tasks and the dashboard brain dump across page reloads with LocalStorage
 - Track completed tasks
 - Expand the task list when it grows
 - Toggle and persist dark mode
@@ -54,7 +54,7 @@ to-Do-list-website/
 
 Tasks and the selected theme are saved in LocalStorage on the current browser and device. Invalid saved task records are ignored during restore, and the dashboard reports when the browser refuses a save. Data is not synchronized to a server and will not automatically appear on another device.
 
-The landing page links directly to the dashboard demo. Authentication and user accounts are not implemented; this project should not be used to protect private task data.
+The landing page links directly to the dashboard demo. Authentication and user accounts are not implemented; this project should not be used to protect private task data. The old unused script with hard-coded demo credentials has been removed. The dashboard and its assets use relative paths so they can be served from a repository subpath.
 
 ## Pomodoro Timer
 

@@ -1,36 +1,15 @@
+import { createTaskRecord, normalizeTasks, summarizeTasks } from "./task-utils.mjs";
+
 const addButton = document.getElementById('add-todo-btn');
 const todoList = document.getElementById('todo-list');
 const STORAGE_KEY = 'todo-iii-tasks';
 
 function readTasks() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    if (!Array.isArray(saved)) return [];
-
-    return saved
-      .map((task, index) => {
-        if (typeof task === 'string') {
-          return {
-            id: `legacy-${index}-${Date.now()}`,
-            text: task.trim(),
-            completed: false,
-          };
-        }
-        if (!task || typeof task !== 'object') return null;
-
-        const text = typeof task.text === 'string' ? task.text.trim() : '';
-        if (!text) return null;
-
-        return {
-          id: typeof task.id === 'string' && task.id
-            ? task.id
-            : `restored-${index}-${Date.now()}`,
-          text,
-          completed: task.completed === true,
-        };
-      })
-      .filter(Boolean);
-  } catch {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return normalizeTasks(saved);
+  } catch (error) {
+    console.error("Could not restore saved tasks:", error);
     return [];
   }
 }
@@ -63,8 +42,8 @@ function updateCounter() {
     counter.id = 'todo-counter';
     todoList.before(counter);
   }
-  const completed = tasks.filter((task) => task.completed).length;
-  counter.textContent = `${completed} / ${tasks.length} tasks completed`;
+  const summary = summarizeTasks(tasks);
+  counter.textContent = `${summary.completed} / ${summary.total} tasks completed`;
   document.getElementById('todo-storage-status')?.replaceChildren();
   todoList.style.maxHeight = tasks.length > 5 ? '70vh' : 'none';
   todoList.style.overflowY = tasks.length > 5 ? 'auto' : 'visible';
@@ -123,14 +102,11 @@ function renderTasks() {
 }
 
 function addTodo() {
-  const text = window.prompt('What do you need to do?')?.trim();
-  if (!text) return;
+  const value = window.prompt("What do you need to do?");
+  const task = createTaskRecord(value);
+  if (!task) return;
 
-  tasks.push({
-    id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-    text,
-    completed: false,
-  });
+  tasks.push(task);
   saveTasks();
   renderTasks();
 }

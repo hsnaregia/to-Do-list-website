@@ -16,5 +16,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check JavaScript syntax
-        run: find . -name '*.js' -not -path './.git/*' -print0 | xargs -0 -n1 node --check
+      - name: Check JavaScript module syntax
+        run: |
+          find . -name '*.js' -o -name '*.mjs' | grep -v '^./.git/' | while IFS= read -r file; do
+            node --input-type=module --check < "$file"
+          done
+      - name: Test task utilities
+        run: node --test
